@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Assistant Chatbot</title>
+    <style>
+        /* --- CSS STYLES --- */
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f0f2f5;
+            margin: 0;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* Chat Container */
+        .chat-widget {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            width: 350px;
+            height: 450px;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 5px 25px rgba(0,0,0,0.2);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            transition: all 0.3s ease;
+            z-index: 1000;
+        }
+
+        /* Header */
+        .chat-header {
+            background-color: #007bff;
+            color: white;
+            padding: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-weight: bold;
+        }
+
+        .close-btn {
+            cursor: pointer;
+            font-size: 20px;
+        }
+
+        /* Messages Area */
+        .chat-body {
+            flex: 1;
+            padding: 15px;
+            overflow-y: auto;
+            background-color: #f9f9f9;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        /* Message Bubbles */
+        .message {
+            max-width: 80%;
+            padding: 10px 15px;
+            border-radius: 20px;
+            font-size: 14px;
+            line-height: 1.4;
+            word-wrap: break-word;
+        }
+
+        .bot-message {
+            background-color: #e9ecef;
+            color: #333;
+            align-self: flex-start;
+            border-bottom-left-radius: 2px;
+        }
+
+        .user-message {
+            background-color: #007bff;
+            color: white;
+            align-self: flex-end;
+            border-bottom-right-radius: 2px;
+        }
+
+        /* Input Area */
+        .chat-footer {
+            padding: 10px;
+            border-top: 1px solid #ddd;
+            display: flex;
+            gap: 10px;
+            background: white;
+        }
+
+        input[type="text"] {
+            flex: 1;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 20px;
+            outline: none;
+        }
+
+        button {
+            background-color: #007bff;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        button:hover {
+            background-color: #0056b3;
+        }
+
+        /* Small chat bubble icon when closed */
+        .chat-icon {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background-color: #007bff;
+            color: white;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 30px;
+            cursor: pointer;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+            z-index: 999;
+        }
+
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Floating Icon to open chat -->
+    <div class="chat-icon" onclick="toggleChat()">💬</div>
+
+    <!-- Chat Window -->
+    <div class="chat-widget" id="chatWidget">
+        <div class="chat-header">
+            <span>AI Assistant</span>
+            <span class="close-btn" onclick="toggleChat()">✖</span>
+        </div>
+        <div class="chat-body" id="chatBody">
+            <!-- Messages will appear here -->
+            <div class="message bot-message">Hello! I am your AI assistant. How can I help you today? <br><br> Try saying: <br>- "What time is it?" <br>- "Tell me a joke" <br>- "Calculate 10 * 5" <br>- "Search for cats"</div>
+        </div>
+        <div class="chat-footer">
+            <input type="text" id="userInput" placeholder="Type a message..." onkeypress="handleKeyPress(event)">
+            <button onclick="sendMessage()">Send</button>
+        </div>
+    </div>
+
+    <script>
+        /* --- JAVASCRIPT LOGIC --- */
+        
+        const chatBody = document.getElementById('chatBody');
+        const userInput = document.getElementById('userInput');
+
+        // Toggle Chat Window
+        function toggleChat() {
+            const widget = document.getElementById('chatWidget');
+            const icon = document.querySelector('.chat-icon');
+            
+            if (widget.classList.contains('hidden')) {
+                widget.classList.remove('hidden');
+                icon.classList.add('hidden');
+            } else {
+                widget.classList.add('hidden');
+                icon.classList.remove('hidden');
+            }
+        }
+
+        // Send message on Enter key
+        function handleKeyPress(event) {
+            if (event.key === 'Enter') {
+                sendMessage();
+            }
+        }
+
+        // Main Function to handle messages
+        function sendMessage() {
+            const text = userInput.value.trim();
+            if (text === "") return;
+
+            // Add User Message
+            addMessage(text, 'user-message');
+            userInput.value = '';
+
+            // Simulate bot thinking (delay)
+            setTimeout(() => {
+                botResponse(text);
+            }, 500);
+        }
+
+        function addMessage(text, className) {
+            const msgDiv = document.createElement('div');
+            msgDiv.classList.add('message', className);
+            msgDiv.innerHTML = text;
+            chatBody.appendChild(msgDiv);
+            
+            // Auto scroll to bottom
+            chatBody.scrollTop = chatBody.scrollHeight;
+        }
+
+        // Bot Logic
+        function botResponse(input) {
+            const lowerInput = input.toLowerCase();
+            let response = "";
+
+            // 1. Greetings
+            if (lowerInput.includes("hello") || lowerInput.includes("hi")) {
+                response = "Hello there! How can I assist you today?";
+            } 
+            // 2. Time
+            else if (lowerInput.includes("time")) {
+                const now = new Date();
+                response = "Current time is: " + now.toLocaleTimeString();
+            }
+            // 3. Date
+            else if (lowerInput.includes("date") || lowerInput.includes("today")) {
+                const now = new Date();
+                response = "Today's date is: " + now.toDateString();
+            }
+            // 4. Math Calculation
+            else if (lowerInput.includes("calculate") || lowerInput.includes("calc") || lowerInput.includes("what is")) {
+                try {
+                    // Simple math logic (removes words like "what is")
+                    let mathExpr = lowerInput.replace(/[^0-9+-*/().]/g, " ");
+                    // Fallback if simple replace fails, use eval carefully
+                    if(lowerInput.includes("+") || lowerInput.includes("-") || lowerInput.includes("*") || lowerInput.includes("/")){
+                         // Just a basic safety check
+                         let cleanMath = lowerInput.match(/(\d+\s?[\+\-\*\/]\s?\d+)/g);
+                         if(cleanMath) {
+                             // Just take the first found math problem
+                             let result = eval(cleanMath[0]); 
+                             response = "The answer is: " + result;
+                         } else {
+                             response = "I couldn't understand the math problem.";
+                         }
+                    } else {
+                         response = "I can do math! Try something like '5 + 5' or '10 * 10'.";
+                    }
+                } catch (e) {
+                    response = "I can't calculate that right now.";
+                }
+            }
+            // 5. Jokes
+            else if (lowerInput.includes("joke")) {
+                const jokes = [
+                    "Why do programmers prefer dark mode? Because light attracts bugs.",
+                    "What do you call a fake noodle? An Impasta.",
+                    "Why did the chicken cross the road? To get to the other side."
+                ];
+                response = jokes[Math.floor(Math.random() * jokes.length)];
+            }
+            // 6. Search Function
+            else if (lowerInput.startsWith("search")) {
+                const query = input.substring(7); // Remove "search "
+                response = `Searching for "<strong>${query}</strong>"... <br> <a href="https://www.google.com/search?q=${query}" target="_blank">Click here to view results</a>`;
+            }
+            // 7. Help Command
+            else if (lowerInput.includes("help")) {
+                response = "Here are things I can do:<br>- Tell you the time<br>- Calculate math (e.g. 5 * 5)<br>- Tell a joke<br>- Search the web (type 'search [topic]')";
+            }
+            // 8. Default Fallback
+            else {
+                response = "I'm just a simple HTML bot, but I can help with time, math, jokes, or web searches. Type 'help' for more info.";
+            }
+
+            addMessage(response, 'bot-message');
+        }
+    </script>
+</body>
+</html>
